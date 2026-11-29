@@ -3627,6 +3627,8 @@ void aprsIsUnlock()
         xSemaphoreGiveRecursive(aprsIsMutex);
 }
 
+void aprsIsNoteDrop(const char *why); // below, with the connection history
+
 // Send one line to APRS-IS (CR LF appended). False when not connected or busy for > 2 s.
 bool aprsIsSendLine(const char *data, size_t len)
 {
@@ -3638,8 +3640,30 @@ bool aprsIsSendLine(const char *data, size_t len)
     bool ok = false;
     if (aprsClient.connected())
     {
-        ok = (aprsClient.write((const uint8_t *)data, len) == len);
-        aprsClient.write("\r\n");
+        // One write for the line and its CR LF: aprsc only handles a line once the CR LF arrives,
+        // and a separate 2-byte write waits for the server's (delayed) ACK of the first part:
+        // one extra round trip on every gated packet.
+        static char lineBuf[600]; // only used under aprsIsMutex
+        if (len + 2 <= sizeof(lineBuf))
+        {
+            memcpy(lineBuf, data, len);
+            lineBuf[len] = '\r';
+            lineBuf[len + 1] = '\n';
+            ok = (aprsClient.write((const uint8_t *)lineBuf, len + 2) == len + 2);
+        }
+        else // longer than any gated AX.25 frame: keep the old two-write path
+        {
+            ok = (aprsClient.write((const uint8_t *)data, len) == len) &&
+                 (aprsClient.write((const uint8_t *)"\r\n", 2) == 2);
+        }
+        if (!ok)
+        {
+            // write() gives up after its retries and may have sent part of the line. The next line
+            // would then be glued to that part, so drop the connection; taskNetwork reconnects.
+            log_e("APRS-IS write incomplete, closing the connection");
+            aprsIsNoteDrop("a write to the server did not complete");
+            aprsClient.stop();
+        }
     }
     aprsIsUnlock();
     return ok;
@@ -3676,6 +3700,7 @@ boolean APRSConnect()
             aprsIsUnlock();
             return false;
         }
+        aprsClient.setNoDelay(true); // send each gated packet at once (no Nagle wait)
         // log in to aprsc
         if (strlen(config.igate_object) >= 3)
         {
