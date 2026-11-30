@@ -36,14 +36,14 @@ jobs:
           - { env: TTGO-TWR,        chip: esp32s3, boot: '0x0' }
           - { env: esp32c6,         chip: esp32c6, boot: '0x0' }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
       # PlatformIO packages (toolchains, frameworks) are big: keep them between runs, per board
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.platformio
@@ -72,7 +72,7 @@ jobs:
           ( cd "$OUT" && sha256sum *.bin > SHA256SUMS.txt )
           ls -l "$OUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: firmware-${{ matrix.env }}
           path: out/${{ matrix.env }}/
@@ -83,7 +83,7 @@ jobs:
     name: host tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: make -C test/host
 
   release:
@@ -94,7 +94,7 @@ jobs:
     permissions:
       contents: write # create the release
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
@@ -106,7 +106,7 @@ jobs:
           sha256sum *.bin > SHA256SUMS.txt
           ls -l
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           draft: true
           files: |
