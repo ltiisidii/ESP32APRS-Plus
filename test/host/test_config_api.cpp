@@ -143,3 +143,18 @@ TEST(config_api_patch_rejects_non_object)
     deserializeJson(patch, "[1,2,3]");
     CHECK_EQ_INT(configApplyPatch(c, patch), -1);
 }
+
+// Issue #65, the exact web flow: the Modules page saves {"uart2En":true,...}; before the fix the
+// switch came back off at once because configFromJson() never read uart2En
+TEST(config_api_patch_enables_uart2)
+{
+    Configuration c = sample();
+    c.uart2_enable = false;
+    JsonDocument patch;
+    deserializeJson(patch, "{\"uart2En\":true,\"uart2RX\":16,\"uart2TX\":17,\"uart2BR\":9600}");
+    CHECK(configApplyPatch(c, patch) == 4);
+    CHECK(c.uart2_enable);
+    CHECK_EQ_INT(c.uart2_rx_gpio, 16);
+    CHECK_EQ_INT(c.uart2_tx_gpio, 17);
+    CHECK_EQ_INT(c.uart2_baudrate, 9600);
+}

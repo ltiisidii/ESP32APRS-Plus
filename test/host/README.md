@@ -33,6 +33,25 @@ On Linux or macOS with gcc: `make -C test/host` (optionally `T=filter`).
 The output ends with `N tests, N checks, 0 failures`. If a sanitizer finds something, the run
 stops showing the firmware file and line.
 
+## DSP bench (`dsp_bench`)
+
+Runs the firmware's RX front end (`rx_frontend.cpp`, the same file the ESP32 builds), modem and
+AX.25 code on audio, with a model of the ADC (0 dB attenuation, 0..950 mV, bias 500 mV) for the
+classic ESP32 (9600 Hz, mV samples) or the S3 (28.8 kHz raw, /3). It compares front-end variants
+and prints, for each frame, which demodulator decoded it (`Ax25GetReceivedFrameBitmap()`).
+
+```sh
+make build/dsp_bench
+./build/dsp_bench wav 02.wav --target classic --mv 300   # WAV; mV peak of a full-scale sample
+./build/dsp_bench matrix --target s3                      # synthetic scenarios, checked frame by frame
+BENCH_MISSING=1 ./build/dsp_bench matrix --only twist      # also list the packets that were lost
+```
+
+`matrix` uses the firmware's own modulator: levels from 10 mV to ADC clipping, long silence before
+packets, level steps, noise, open squelch, tone imbalance, flat and speaker audio, block positions,
+FX.25, and 10 minutes of noise for false frames. Every frame has a unique text, so the report counts
+expected, duplicate and false frames.
+
 ## Reference results
 
 <picture>
