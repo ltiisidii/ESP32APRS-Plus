@@ -60,6 +60,7 @@
 #include "inet2rf.h"
 #include "beacon_gap.h"
 #include "rfecho_api.h"
+#include "gatelat.h"
 
 // Demodulator task priority. Was 0 (= idle): it only ran when nothing else wanted the CPU and
 // lost packets whenever the web server (async_tcp, prio 10) or the display were busy. It sleeps
@@ -6999,6 +7000,36 @@ int trkTlmInvCount = 0;
 int igateTlmInvCount = 0;
 int digiTlmInvCount = 0;
 uint64_t msgInterval = 0;
+GateLat gateLat; // RF -> APRS-IS latency, read by /api/info
+
+// RF -> APRS-IS for the frame in incomingPacket, as soon as it is decoded (was at the end of the
+// taskAPRS pass, after the other outputs). decodedMs: millis() when the modem stored the frame.
+static void igateRfFrame(uint16_t type, uint32_t decodedMs)
+{
+    if (!config.igate_en || !config.rf2inet || !aprsClient.connected())
+        return;
+    int ret = 0;
+    uint32_t t0 = millis();
+    if ((config.rf2inetFilter & FILTER_ENABLE_ALL) || (type & config.rf2inetFilter))
+    {
+        igateLastSendOk = false;
+        ret = igateProcess(incomingPacket);
+        if (ret != 0 && igateLastSendOk)
+            gateLatAdd(gateLat, decodedMs, t0, millis());
+    }
+    if (ret == 0)
+    {
+        status.dropCount++;
+        igateTLM.DROP++;
+    }
+    else
+    {
+        status.rf2inet++;
+        igateTLM.RF2INET++;
+        igateTLM.TX++;
+    }
+}
+
 void taskAPRS(void *pvParameters)
 {
     //	long start, stop;
@@ -7014,7 +7045,6 @@ void taskAPRS(void *pvParameters)
     uint64_t digiLastPos = 0, trkLastPos = 0;
 
     uint16_t type = 0;
-    bool newIGatePkg = false;
     bool newDigiPkg = false;
     uint8_t *buf;
     uint16_t size = 0;
@@ -7557,7 +7587,6 @@ void taskAPRS(void *pvParameters)
         }
 
         // LOAD DATA incomming
-        newIGatePkg = false;
         newDigiPkg = false;
         type = 0;
         // if (PacketBuffer.getCount() > 0)
@@ -7596,8 +7625,10 @@ void taskAPRS(void *pvParameters)
                     log_d("Peak:%d Valley:%d Signal:%d mV:%d", peak, valley, signalLevel, mV);
                     log_d("RX TNC2: %s", tnc2.c_str());
                     type = pkgType((const char *)incomingPacket.info);
-                    newIGatePkg = true;
                     newDigiPkg = true;
+                    // Gate to APRS-IS first: only the first copy reaching APRS-IS counts, so the
+                    // serial/BT/MQTT outputs, the lists, the display and the web feed come after.
+                    igateRfFrame(type, Ax25LastReadFrameMs());
                     kissTcpRxFrame(buf, size); // KISS over TCP client, if any (sent by taskNetwork)
                     rfEchoRx(&incomingPacket, mV); // our own packet repeated by a digipeater
                     {
@@ -7995,31 +8026,6 @@ void taskAPRS(void *pvParameters)
                         // #endif
                         //                             }
                         //                         }
-                    }
-                }
-            }
-            // IGATE send to inet
-            if ((newIGatePkg && aprsClient.connected() == true))
-            {
-                newIGatePkg = false;
-                // if (config.rf2inet && aprsClient.connected())
-                if (config.rf2inet)
-                {
-                    int ret = 0;
-                    // uint16_t type = pkgType((const char *)&incomingPacket.info[0]);
-                    //  IGate Filter RF->INET
-                    if ((config.rf2inetFilter & FILTER_ENABLE_ALL) || (type & config.rf2inetFilter))
-                        ret = igateProcess(incomingPacket);
-                    if (ret == 0)
-                    {
-                        status.dropCount++;
-                        igateTLM.DROP++;
-                    }
-                    else
-                    {
-                        status.rf2inet++;
-                        igateTLM.RF2INET++;
-                        igateTLM.TX++;
                     }
                 }
             }

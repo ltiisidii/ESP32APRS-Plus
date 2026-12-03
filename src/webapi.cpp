@@ -38,6 +38,7 @@
 #include "rfecho_api.h"
 #include "sensor.h"
 #include "wireguard_vpn.h"
+#include "gatelat.h"
 #include "esp_wifi.h"
 #include <AFSK.h>
 #include <ESPCPUTemp.h>
@@ -68,6 +69,7 @@ void rfLogRead(JsonArray out);           // main.cpp: last module setup commands
 extern uint8_t i2cFound[8];   // main.cpp: I2C 0 addresses that answered at start
 extern uint8_t i2cFoundCount;
 extern uint32_t aprsIsConnects, aprsIsDrops; // main.cpp: APRS-IS connection history
+extern GateLat gateLat;                        // main.cpp: RF -> APRS-IS latency
 extern uint64_t aprsIsLastDropMs;
 extern const char *aprsIsLastDropWhy;
 void aprsIsNoteDrop(const char *why);
@@ -224,6 +226,20 @@ static void apiInfo(AsyncWebServerRequest *request)
     {
         n["isDropAgo"] = (uint32_t)((millis64() - aprsIsLastDropMs) / 1000); // seconds
         n["isDropWhy"] = aprsIsLastDropWhy;
+    }
+    {
+        // RF -> APRS-IS: ms from decode to the end of the TCP write, last GATELAT_N packets.
+        // "send" is the part spent formatting and writing (mutex wait included).
+        GateLatSummary g = gateLatSummary(gateLat);
+        JsonObject gl = n["gate"].to<JsonObject>();
+        gl["total"] = g.total;
+        gl["n"] = g.n;
+        gl["last"] = g.last;
+        gl["p50"] = g.p50;
+        gl["p95"] = g.p95;
+        gl["max"] = g.max;
+        gl["sendP50"] = g.wrP50;
+        gl["sendMax"] = g.wrMax;
     }
     n["vpn"] = wireguard_active();
 #ifdef PPPOS

@@ -150,6 +150,11 @@ void Ax25ClearReceivedFrameBitmap(void);
 bool Ax25ReadNextRxFrame(uint8_t **dst, uint16_t *size, int8_t *peak, int8_t *valley, uint8_t *level, uint8_t *corrected, uint16_t *mV);
 
 /**
+ * @brief millis() when the frame last returned by Ax25ReadNextRxFrame() was decoded
+ */
+uint32_t Ax25LastReadFrameMs(void);
+
+/**
  * @brief Get current RX stage
  * @param[in] modemNo Modem/decoder number (0 or 1)
  * @return RX_STATE_IDLE, RX_STATE_FLAG or RX_STATE_FRAME

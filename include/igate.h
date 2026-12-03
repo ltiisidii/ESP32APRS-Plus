@@ -16,6 +16,7 @@ struct DupPacketCache {
 };
 
 int igateProcess(AX25Msg &Packet);
+extern bool igateLastSendOk; // set by igateProcess(): the line was written to APRS-IS
 bool isDuplicatePacket(AX25Msg &Packet);
 void clearExpiredDuplicates(void);
 

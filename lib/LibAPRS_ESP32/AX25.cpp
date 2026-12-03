@@ -57,6 +57,7 @@ struct FrameHandle
 	uint8_t level;
 	uint8_t corrected;
 	uint16_t mVrms;
+	uint32_t rxMs; // millis() when the frame was stored (gate latency)
 #ifdef ENABLE_FX25
 	struct Fx25Mode *fx25Mode;
 #endif
@@ -446,6 +447,7 @@ static struct FrameHandle* parseFx25Frame(uint8_t *frame, uint16_t size, uint16_
 	if(!rxFrameBufferFull)
 	{
 		rxFrame[tempRxFrameHead].start = rxBufferHead;
+		rxFrame[tempRxFrameHead].rxMs = millis();
 	}
 	else
 		return NULL;
@@ -591,6 +593,13 @@ void *Ax25WriteTxFrame(uint8_t *data, uint16_t size)
 }
 
 
+static uint32_t lastReadRxMs = 0;
+
+uint32_t Ax25LastReadFrameMs(void)
+{
+	return lastReadRxMs;
+}
+
 bool Ax25ReadNextRxFrame(uint8_t **dst, uint16_t *size, int8_t *peak, int8_t *valley, uint8_t *level, uint8_t *corrected, uint16_t *mV)
 {
 	if((rxFrameHead == rxFrameTail) && !rxFrameBufferFull)
@@ -609,6 +618,7 @@ bool Ax25ReadNextRxFrame(uint8_t **dst, uint16_t *size, int8_t *peak, int8_t *va
 	*size = rxFrame[rxFrameTail].size;
 	*corrected = rxFrame[rxFrameTail].corrected;
 	*mV = rxFrame[rxFrameTail].mVrms;
+	lastReadRxMs = rxFrame[rxFrameTail].rxMs;
 
 	__sync_synchronize(); // frame fully copied before its slot is released
 	rxFrameTail = (rxFrameTail + 1) % FRAME_MAX_COUNT;
@@ -702,6 +712,7 @@ void Ax25BitParse(uint8_t bit, uint8_t modem,uint16_t mV)
 								{
 									rxFrame[rxFrameHead].start = rxBufferHead;
 									rxFrame[rxFrameHead].mVrms=mV;
+									rxFrame[rxFrameHead].rxMs = millis();
 									ModemGetSignalLevel(modem, &rxFrame[rxFrameHead].peak, &rxFrame[rxFrameHead].valley, &rxFrame[rxFrameHead].level);
 									log_d("Pkt=%d SND: peak=%d valley=%d level=%d",rx->frameIdx,rxFrame[rxFrameHead].peak,rxFrame[rxFrameHead].valley,rxFrame[rxFrameHead].level);
 #ifdef ENABLE_FX25
