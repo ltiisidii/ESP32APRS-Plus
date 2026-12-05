@@ -155,6 +155,11 @@ bool Ax25ReadNextRxFrame(uint8_t **dst, uint16_t *size, int8_t *peak, int8_t *va
 uint32_t Ax25LastReadFrameMs(void);
 
 /**
+ * @brief Function called (from the demodulator task) each time a received frame is stored
+ */
+void Ax25SetRxHook(void (*hook)(void));
+
+/**
  * @brief Get current RX stage
  * @param[in] modemNo Modem/decoder number (0 or 1)
  * @return RX_STATE_IDLE, RX_STATE_FLAG or RX_STATE_FRAME

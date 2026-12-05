@@ -365,6 +365,13 @@ RTC_NOINIT_ATTR uint16_t DIGI_TLM_SEQ;
 
 TaskHandle_t taskNetworkHandle;
 TaskHandle_t taskAPRSHandle;
+
+// AX.25 RX hook (demodulator task): wake taskAPRS so the frame is gated without waiting its 10 ms tick
+static void rxFrameWake(void)
+{
+    if (taskAPRSHandle)
+        xTaskNotifyGive(taskAPRSHandle);
+}
 TaskHandle_t taskAPRSPollHandle;
 TaskHandle_t taskSerialHandle;
 TaskHandle_t taskGPSHandle;
@@ -4364,6 +4371,8 @@ void setup()
         &taskAPRSPollHandle, /* Task handle. */
         0);                  /* Core where the task should run */
 
+    // Core 1, not 0: core 0 runs the demodulator (priority 11) and WiFi, and the iGate write waited
+    // there for each audio block (decode -> APRS-IS p50 58 ms). Core 1 only had the display loop.
     xTaskCreatePinnedToCore(
         taskAPRS,        /* Function to implement the task */
         "taskAPRS",      /* Name of the task */
@@ -4371,8 +4380,9 @@ void setup()
         NULL,            /* Task input parameter */
         2,               /* Priority of the task */
         &taskAPRSHandle, /* Task handle. */
-        0);              /* Core where the task should run */
+        1);              /* Core where the task should run */
 #endif
+    Ax25SetRxHook(rxFrameWake);
 
     if (config.gnss_enable)
     {
@@ -7144,7 +7154,8 @@ void taskAPRS(void *pvParameters)
             tx_counter = tx_interval - 10;
         }
         timerAPRS = micros() - timerAPRS_old;
-        vTaskDelay(10 / portTICK_PERIOD_MS);
+        // Sleep up to 10 ms, but wake at once when the modem stores a frame (rxFrameWake)
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(10));
         timerAPRS_old = micros();
 
         if (now > msgInterval)

@@ -594,6 +594,12 @@ void *Ax25WriteTxFrame(uint8_t *data, uint16_t size)
 
 
 static uint32_t lastReadRxMs = 0;
+static void (*rxHook)(void) = NULL; // called when a frame is stored (wakes the reader)
+
+void Ax25SetRxHook(void (*hook)(void))
+{
+	rxHook = hook;
+}
 
 uint32_t Ax25LastReadFrameMs(void)
 {
@@ -733,6 +739,8 @@ void Ax25BitParse(uint8_t bit, uint8_t modem,uint16_t mV)
 									if(nextHead == rxFrameTail)
 										rxFrameBufferFull = true;
 									rxFrameHead = nextHead;
+									if(rxHook)
+										rxHook();
 								}else{
 									log_w("RX frame buffer full");
 								}
@@ -802,6 +810,8 @@ void Ax25BitParse(uint8_t bit, uint8_t modem,uint16_t mV)
 				else
 					h->corrected = AX25_NOT_FX25;
 				lastCrc = crc;
+				if(rxHook)
+					rxHook();
 			}
 			// on failure, parseFx25Frame() already cleaned up the buffer state itself
 			// (calling removeLastFrameFromRxBuffer() again here would rewind rxBufferHead
