@@ -920,7 +920,9 @@ void afskSetModem(uint8_t val, bool bpf, uint16_t timeSlot, uint16_t preamble, u
     ModemConfig.modem = MODEM_1200;
 #if defined(ADC_SAMPLE)
     SAMPLERATE = 9600;
-    BLOCK_SIZE = (SAMPLERATE / 25);
+    // 10 ms blocks (were 40 ms): a frame is decoded up to 30 ms sooner after its last flag.
+    // Same frames on the WA8LMF CD in the host bench (dsp_bench --block 96 vs 384).
+    BLOCK_SIZE = (SAMPLERATE / 100);
 #elif defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6)
     SAMPLERATE = 19200;
     BLOCK_SIZE = (SAMPLERATE / 50);
