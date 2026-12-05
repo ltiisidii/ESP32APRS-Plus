@@ -39,6 +39,7 @@
 #include "sensor.h"
 #include "wireguard_vpn.h"
 #include "gatelat.h"
+#include <esp_core_dump.h>
 #include "esp_wifi.h"
 #include <AFSK.h>
 #include <ESPCPUTemp.h>
@@ -158,6 +159,45 @@ static const char *resetCauseText()
     }
 }
 
+#if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH && CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF
+// Last crash saved by ESP-IDF in the coredump partition (panic, watchdog): task, PC and backtrace.
+// Decode with: xtensa-esp32-elf-addr2line -pfiaC -e firmware.elf <pc> <bt...> of the build in "elf".
+static void addCrashInfo(JsonDocument &doc)
+{
+    static esp_core_dump_summary_t *sum = nullptr;
+    static bool tried = false, have = false;
+    if (!tried) // read the flash once: the dump only changes with the next crash, which restarts us
+    {
+        tried = true;
+        sum = (esp_core_dump_summary_t *)calloc(1, sizeof(esp_core_dump_summary_t));
+        have = sum && esp_core_dump_image_check() == ESP_OK && esp_core_dump_get_summary(sum) == ESP_OK;
+    }
+    if (!have)
+        return;
+    JsonObject c = doc["crash"].to<JsonObject>();
+    char hex[12];
+    sum->exc_task[sizeof(sum->exc_task) - 1] = 0;
+    c["task"] = sum->exc_task;
+    snprintf(hex, sizeof(hex), "0x%08lx", (unsigned long)sum->exc_pc);
+    c["pc"] = hex;
+    c["cause"] = sum->ex_info.exc_cause;
+    JsonArray bt = c["bt"].to<JsonArray>();
+    uint32_t n = sum->exc_bt_info.depth;
+    if (n > 16)
+        n = 16;
+    for (uint32_t i = 0; i < n; i++)
+    {
+        snprintf(hex, sizeof(hex), "0x%08lx", (unsigned long)sum->exc_bt_info.bt[i]);
+        bt.add(hex);
+    }
+    c["btCorrupt"] = sum->exc_bt_info.corrupted;
+    char elf[17];
+    memcpy(elf, sum->app_elf_sha256, 16);
+    elf[16] = 0;
+    c["elf"] = elf; // first 16 hex chars of the crashing build's ELF SHA-256
+}
+#endif
+
 static void apiInfo(AsyncWebServerRequest *request)
 {
     if (!authOk(request))
@@ -179,6 +219,9 @@ static void apiInfo(AsyncWebServerRequest *request)
         doc["vbat"] = serialized(String(VBat, 2));
     doc["uptime"] = (uint32_t)(millis64() / 1000);
     doc["lastRestart"] = supervisorLastRestart(); // "" unless the supervisor forced the last restart
+#if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH && CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF
+    addCrashInfo(doc);
+#endif
     doc["resetCause"] = resetCauseText();          // why the ESP32 started: power on, software, watchdog, brownout...
     doc["loopStage"] = (const char *)loopStage;    // where the Arduino loop() is (OLED, BOOT button)
     doc["bootPin"] = bootPressed() ? "pressed" : "released"; // BOOT button / GPIO0 as the firmware reads it
