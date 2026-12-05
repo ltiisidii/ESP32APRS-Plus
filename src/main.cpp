@@ -9290,13 +9290,35 @@ void taskNetwork(void *pvParameters)
                         // grew a String one byte at a time, several reallocations per packet, and with an
                         // APRS-IS filter that brings many packets the heap ended up in small pieces (the web
                         // server could no longer accept connections, pings were lost).
+                        // Only what has already arrived, never waiting: readBytesUntil() held the APRS-IS
+                        // lock up to its 1 s timeout for the rest of a line, and the iGate write waited
+                        // for it. A partial line stays in isLine and is finished on a later pass.
                         static char isLine[512];
+                        static size_t isFill = 0;
+                        bool isEol = false;
                         aprsIsLock(portMAX_DELAY);
-                        size_t isLen = aprsClient.readBytesUntil('\n', isLine, sizeof(isLine) - 1);
-                        aprsIsUnlock(); // read the server answer line by line
-                        isLine[isLen] = 0;
-                        String line(isLine);
-                        status.isCount++;
+                        for (int avail = aprsClient.available(); avail > 0; avail--)
+                        {
+                            int c = aprsClient.read();
+                            if (c < 0)
+                                break;
+                            if (c == '\n')
+                            {
+                                isEol = true;
+                                break;
+                            }
+                            if (isFill < sizeof(isLine) - 1) // longer lines are cut, as before
+                                isLine[isFill++] = (char)c;
+                        }
+                        aprsIsUnlock();
+                        String line;
+                        if (isEol)
+                        {
+                            isLine[isFill] = 0;
+                            line = isLine;
+                            isFill = 0;
+                            status.isCount++;
+                        }
                         int start_val = line.indexOf(">", 0); // position of the first >
                         if (start_val > 3)
                         {
