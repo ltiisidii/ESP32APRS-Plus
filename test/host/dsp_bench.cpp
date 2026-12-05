@@ -413,6 +413,8 @@ int main(int argc, char **argv)
     {
         if (!std::strcmp(argv[i], "--target") && i + 1 < argc)
             t = std::strcmp(argv[++i], "s3") ? CLASSIC : S3;
+        else if (!std::strcmp(argv[i], "--block") && i + 1 < argc) // samples per RX block (latency study)
+            t.block = (uint16_t)std::atoi(argv[++i]);
         else if (!std::strcmp(argv[i], "--mv") && i + 1 < argc)
             mv = std::atof(argv[++i]);
         else if (!std::strcmp(argv[i], "--only") && i + 1 < argc)
