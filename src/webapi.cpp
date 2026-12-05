@@ -40,6 +40,7 @@
 #include "wireguard_vpn.h"
 #include "gatelat.h"
 #include <esp_core_dump.h>
+#include <esp_flash.h>
 #include "esp_wifi.h"
 #include <AFSK.h>
 #include <ESPCPUTemp.h>
@@ -195,6 +196,38 @@ static void addCrashInfo(JsonDocument &doc)
     memcpy(elf, sum->app_elf_sha256, 16);
     elf[16] = 0;
     c["elf"] = elf; // first 16 hex chars of the crashing build's ELF SHA-256
+}
+#endif
+
+#if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH && CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF
+// GET /api/coredump: the raw core dump (ELF) of the last crash, for esp-coredump on a PC:
+//   esp-coredump info_corefile -t raw -c coredump.bin firmware.elf
+static void apiCoreDump(AsyncWebServerRequest *request)
+{
+    if (!authOk(request))
+        return;
+    size_t addr = 0, size = 0;
+    if (esp_core_dump_image_get(&addr, &size) != ESP_OK || size == 0 || size > 0x100000)
+    {
+        request->send(404, "application/json", "{\"ok\":false,\"error\":\"no core dump\"}");
+        return;
+    }
+    AsyncWebServerResponse *res = request->beginResponse(
+        "application/octet-stream", size,
+        [addr, size](uint8_t *buf, size_t maxLen, size_t index) -> size_t {
+            if (index >= size)
+                return 0;
+            size_t n = size - index;
+            if (n > maxLen)
+                n = maxLen;
+            if (n > 1024)
+                n = 1024; // short flash reads: the web task does not hold the flash for long
+            if (esp_flash_read(NULL, buf, addr + index, n) != ESP_OK)
+                return 0;
+            return n;
+        });
+    res->addHeader("Content-Disposition", "attachment; filename=coredump.bin");
+    request->send(res);
 }
 #endif
 
@@ -1095,6 +1128,9 @@ void webApiRegister(AsyncWebServer &server)
     server.on("/api/factory", HTTP_POST, apiFactory);
     server.on("/api/reload", HTTP_POST, apiReload);
     server.on("/api/info", HTTP_GET, apiInfo);
+#if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH && CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF
+    server.on("/api/coredump", HTTP_GET, apiCoreDump);
+#endif
     server.on("/api/meta", HTTP_GET, apiMeta);
     server.on("/api/config", HTTP_GET, apiConfigGet);
     server.on("/api/config", HTTP_POST, apiConfigPost, NULL, apiBody);
