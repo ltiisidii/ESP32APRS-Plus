@@ -3,7 +3,9 @@
 APRS iGate, digipeater, tracker, weather and telemetry station with a built-in AFSK/GFSK TNC, for the ESP32,
 ESP32-C3, ESP32-C6 and ESP32-S3. It decodes AFSK 1200 straight from a VHF radio's audio (speaker/mic), no extra
 TNC needed.
- 
+
+**Install from the browser:** [ltiisidii.github.io/ESP32APRS-Plus](https://ltiisidii.github.io/ESP32APRS-Plus/)
+(Chrome or Edge, board by USB, no tools to install).
 
 ## About this fork
 
@@ -218,6 +220,10 @@ for Handheld
 
 ## Getting started
 
+The easiest way: the [web installer](https://ltiisidii.github.io/ESP32APRS-Plus/). Connect the board by USB,
+open the page in Chrome or Edge, pick the version and your board and press *Install*. The page also has the first
+setup steps and help when the port does not show up. The steps below do the same by hand.
+
 ### 1. Pick the file for your board
 Every release on the [Releases](https://github.com/ltiisidii/ESP32APRS-Plus/releases) page has two files per board:
 `<board>-full.bin` (first install by USB) and `<board>-update.bin` (updates from the web page).
@@ -236,6 +242,7 @@ Every release on the [Releases](https://github.com/ltiisidii/ESP32APRS-Plus/rele
 
 ### 2. First install (USB)
 Use this for a new board, a board with another firmware, or a board that does not start any more.
+The [web installer](https://ltiisidii.github.io/ESP32APRS-Plus/) does this for you; by hand:
 Connect the board by USB and write `<board>-full.bin` at address **0x0**. It holds everything (bootloader,
 partition table and firmware), so there is only one file to write.
 
