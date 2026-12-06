@@ -4,8 +4,13 @@ APRS iGate, digipeater, tracker, weather and telemetry station with a built-in A
 ESP32-C3, ESP32-C6 and ESP32-S3. It decodes AFSK 1200 straight from a VHF radio's audio (speaker/mic), no extra
 TNC needed.
 
-**Install from the browser:** [ltiisidii.github.io/ESP32APRS-Plus](https://ltiisidii.github.io/ESP32APRS-Plus/)
-(Chrome or Edge, board by USB, no tools to install).
+<p align="center">
+  <a href="https://ltiisidii.github.io/ESP32APRS-Plus/"><img alt="Install from your browser" src="https://img.shields.io/badge/%E2%9A%A1%20INSTALL%20FROM%20YOUR%20BROWSER-ltiisidii.github.io%2FESP32APRS--Plus-2ea043?style=for-the-badge&labelColor=1f6feb" height="40"></a>
+  <br>
+  <b>No tools to install:</b> plug the board in by USB, open the page in Chrome or Edge, pick your board, press <i>Install</i>.
+  <br>
+  <a href="https://ltiisidii.github.io/ESP32APRS-Plus/">Web installer</a> · <a href="https://github.com/ltiisidii/ESP32APRS-Plus/releases">Releases</a> · <a href="https://github.com/ltiisidii/ESP32APRS-Plus/wiki">Wiki</a>
+</p>
 
 ## About this fork
 
