@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32APRS-Plus · Web installer</title>
+<meta name="description" content="Install ESP32APRS-Plus (APRS iGate, digipeater and KISS TNC for ESP32) from the browser, no tools needed.">
+<script type="module" src="esp-web-tools/install-button.js"></script>
+<style>
+:root{--bg:#0f1419;--card:#182029;--line:#26313d;--tx:#e6edf3;--mut:#8a98a8;--acc:#4ea1e8;--ok:#3fb96f;--warn:#e0a63a;--bad:#e0564a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px}h1 span{color:var(--acc)}.lead{color:var(--mut);margin:6px 0 22px}
+.lang button{background:none;border:1px solid var(--line);color:var(--mut);padding:4px 10px;border-radius:6px;cursor:pointer}
+.lang button.on{color:var(--tx);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px}.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#04121f;font-weight:700;margin-right:8px;font-size:14px}
+select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0f1720;color:var(--tx);font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+label{display:block;color:var(--mut);font-size:13px;margin-bottom:4px}
+.hint{color:var(--mut);font-size:13px;margin-top:6px}.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+esp-web-install-button button,.b{background:var(--acc);color:#04121f;border:0;border-radius:8px;padding:11px 18px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.b.sec{background:none;color:var(--tx);border:1px solid var(--line)}
+code{background:#0f1720;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:13px}
+ol,ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border-top:0}summary{cursor:pointer;font-weight:600}
+.box{border:1px solid var(--warn);background:rgba(224,166,58,.08);border-radius:8px;padding:10px 12px;margin-top:10px}
+.mono{font-family:Consolas,monospace;font-size:12px;color:var(--mut);word-break:break-all}
+footer{color:var(--mut);font-size:13px;margin-top:26px;text-align:center}footer a,a{color:var(--acc)}
+[data-es]{display:none}html[lang=es] [data-es]{display:revert}html[lang=es] [data-en]{display:none}
+</style></head><body><main>
+
+<header><h1>ESP32APRS<span>-Plus</span></h1>
+<div class="lang"><button id="l-en">English</button> <button id="l-es">Español</button></div></header>
+<p class="lead"><span data-en>APRS iGate, digipeater and KISS TNC for ESP32 — AFSK 1200 from your VHF radio's audio. Install it from this page: no tools, no compiler.</span>
+<span data-es>iGate, digipeater y TNC KISS APRS para ESP32 — AFSK 1200 desde el audio de tu radio VHF. Instálalo desde esta página: sin herramientas ni compilador.</span></p>
+
+<div class="card bad" id="noserial" hidden>
+ <b data-en>This browser cannot talk to USB devices.</b><b data-es>Este navegador no puede comunicarse con dispositivos USB.</b>
+ <span data-en>Use Google Chrome or Microsoft Edge on a computer (Windows, macOS, Linux). Phones, Firefox and Safari do not work.</span>
+ <span data-es>Usa Google Chrome o Microsoft Edge en una computadora (Windows, macOS, Linux). No funciona en celulares, Firefox ni Safari.</span>
+</div>
+
+<div class="card"><h2><span class="n">1</span><span data-en>Choose the firmware</span><span data-es>Elige el firmware</span></h2>
+ <div class="row">
+  <div><label data-en>Version</label><label data-es>Versión</label><select id="ver"></select></div>
+  <div><label data-en>Your board</label><label data-es>Tu placa</label><select id="board"></select></div>
+ </div>
+ <div class="hint" id="bhint"></div>
+ <div class="box" id="noota" hidden>
+  <span data-en><b>NOOTA builds</b> have one large firmware slot: no updates from the station's web page and no automatic return to the previous firmware. Updates only by USB. Pick one only if you know you need it.</span>
+  <span data-es><b>Las versiones NOOTA</b> tienen una sola ranura de firmware grande: no se actualizan desde la página web de la estación ni vuelven solas a la versión anterior. Se actualizan solo por USB. Elígela solo si sabes que la necesitas.</span>
+ </div>
+ <div class="box" id="oldver" hidden>
+  <span data-en>This is not the latest version. Use it only to go back to an older firmware.</span>
+  <span data-es>Esta no es la última versión. Úsala solo para volver a un firmware anterior.</span>
+ </div>
+</div>
+
+<div class="card"><h2><span class="n">2</span><span data-en>Connect and install</span><span data-es>Conecta e instala</span></h2>
+ <ol>
+  <li data-en>Connect the board to this computer with a USB <b>data</b> cable (some cables only charge).</li>
+  <li data-es>Conecta la placa a esta computadora con un cable USB <b>de datos</b> (algunos cables solo cargan).</li>
+  <li data-en>Close any other program that uses the port (Arduino IDE, PlatformIO monitor, a terminal).</li>
+  <li data-es>Cierra cualquier otro programa que use el puerto (Arduino IDE, monitor de PlatformIO, una terminal).</li>
+  <li data-en>Press <b>Install</b>, pick the port in the list and follow the steps.</li>
+  <li data-es>Aprieta <b>Instalar</b>, elige el puerto en la lista y sigue los pasos.</li>
+ </ol>
+ <div class="btns"><esp-web-install-button id="inst"><button slot="activate"><span data-en>Install</span><span data-es>Instalar</span></button>
+  <span slot="unsupported" class="bad">Chrome / Edge</span><span slot="not-allowed" class="bad">HTTPS</span></esp-web-install-button>
+  <span class="hint" id="sel"></span></div>
+ <div class="box">
+  <span data-en>The installer asks <b>"Erase device?"</b><br>• <b>Yes</b> — new board, a board with other firmware, or to start clean: <b>all settings are lost</b>.<br>• <b>No</b> — updating ESP32APRS-Plus: your settings (callsign, WiFi, radio) are kept.</span>
+  <span data-es>El instalador (en inglés) pregunta <b>"Erase device?"</b> (¿borrar el dispositivo?)<br>• <b>Sí</b> — placa nueva, placa con otro firmware, o para empezar de cero: <b>se pierde toda la configuración</b>.<br>• <b>No</b> — si ya tenía ESP32APRS-Plus y solo actualizas: se conserva tu configuración (indicativo, WiFi, radio).</span>
+ </div>
+ <p class="hint" id="updp"><span data-en>Already running ESP32APRS-Plus? You can also update without USB: download the update file and upload it on the station's web page (<b>System → Firmware update</b>).</span>
+ <span data-es>¿Ya tienes ESP32APRS-Plus funcionando? También puedes actualizar sin USB: baja el archivo de actualización y súbelo en la página web de la estación (<b>System → Firmware update</b>).</span>
+ <a class="b sec" id="upd" href="#" download><span data-en>Download update file</span><span data-es>Bajar archivo de actualización</span></a></p>
+ <p class="mono" id="sha"></p>
+</div>
+
+<div class="card"><h2><span class="n">3</span><span data-en>First setup</span><span data-es>Primera configuración</span></h2>
+ <ol data-en>
+  <li>Join the WiFi network <b>ESP32APRS_Audio</b> (password <code>esp32aprs</code>) and open <a href="http://192.168.4.1">http://192.168.4.1</a>. Login: <code>admin</code> / <code>admin</code>.</li>
+  <li><b>Change both passwords</b>: the web login (<b>System</b>) and the access point (<b>WiFi</b>).</li>
+  <li><b>WiFi</b>: add your home network under <i>Client</i>, so the station reaches the Internet.</li>
+  <li><b>Radio</b>: set the APRS frequency (144.390 MHz in most of the Americas, 144.800 MHz in Europe) and check the audio level.</li>
+  <li>Turn on what you need: <b>iGate</b> (callsign-SSID, the passcode is computed for you), <b>Digipeater</b>, <b>Tracker</b>, <b>Weather</b>, <b>Telemetry</b>.</li>
+ </ol>
+ <ol data-es>
+  <li>Conéctate a la red WiFi <b>ESP32APRS_Audio</b> (contraseña <code>esp32aprs</code>) y abre <a href="http://192.168.4.1">http://192.168.4.1</a>. Usuario: <code>admin</code> / <code>admin</code>.</li>
+  <li><b>Cambia las dos contraseñas</b>: la de la página web (<b>System</b>) y la del punto de acceso (<b>WiFi</b>).</li>
+  <li><b>WiFi</b>: agrega la red de tu casa en <i>Client</i>, para que la estación tenga Internet.</li>
+  <li><b>Radio</b>: pon la frecuencia APRS (144.390 MHz en casi toda América; 144.930 MHz en Argentina; 144.800 MHz en Europa) y revisa el nivel de audio.</li>
+  <li>Activa lo que necesites: <b>iGate</b> (indicativo-SSID; el passcode se calcula solo), <b>Digipeater</b>, <b>Tracker</b>, <b>Weather</b>, <b>Telemetry</b>.</li>
+ </ol>
+ <p class="hint"><a href="https://github.com/ltiisidii/ESP32APRS-Plus/wiki" data-en>Full guide in the wiki →</a><a href="https://github.com/ltiisidii/ESP32APRS-Plus/wiki" data-es>Guía completa en la wiki →</a></p>
+</div>
+
+<div class="card"><h2><span data-en>If something goes wrong</span><span data-es>Si algo falla</span></h2>
+ <details><summary><span data-en>The port does not appear in the list</span><span data-es>El puerto no aparece en la lista</span></summary>
+  <ul data-en><li>Try another cable: many USB cables only charge.</li><li>Install the USB driver of your board: <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340/CH341</a> or <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a>. ESP32-S3/C3/C6 with native USB need no driver.</li><li>Linux: add your user to the <code>dialout</code> group and log in again.</li></ul>
+  <ul data-es><li>Prueba otro cable: muchos cables USB solo cargan.</li><li>Instala el driver USB de tu placa: <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340/CH341</a> o <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a>. Las ESP32-S3/C3/C6 con USB nativo no necesitan driver.</li><li>Linux: agrega tu usuario al grupo <code>dialout</code> y vuelve a iniciar sesión.</li></ul></details>
+ <details><summary><span data-en>"Failed to connect" or it stays on "Connecting…"</span><span data-es>"Failed to connect" o se queda en "Conectando…"</span></summary>
+  <p data-en>Hold the <b>BOOT</b> button, press and release <b>EN/RST</b>, then release BOOT, and press Install again. Some boards cannot enter programming mode by themselves.</p>
+  <p data-es>Mantén apretado el botón <b>BOOT</b>, aprieta y suelta <b>EN/RST</b>, suelta BOOT y vuelve a apretar Instalar. Algunas placas no entran solas en modo de programación.</p></details>
+ <details><summary><span data-en>It installed but the board does not start</span><span data-es>Se instaló pero la placa no arranca</span></summary>
+  <p data-en>Check that you picked the right board (chip and display). Install again and tick <b>Erase device</b>. Then press EN/RST once.</p>
+  <p data-es>Revisa que elegiste la placa correcta (chip y display). Instala de nuevo marcando <b>Erase device</b>. Después aprieta EN/RST una vez.</p></details>
+ <details><summary><span data-en>I cannot find the WiFi network ESP32APRS_Audio</span><span data-es>No encuentro la red WiFi ESP32APRS_Audio</span></summary>
+  <p data-en>Wait 30 seconds after the board starts. If you kept old settings, the access point keeps its old name and password.</p>
+  <p data-es>Espera 30 segundos después de que arranque la placa. Si conservaste la configuración anterior, el punto de acceso mantiene su nombre y contraseña anteriores.</p></details>
+</div>
+
+<footer><span data-en>A fork of</span><span data-es>Fork de</span> <a href="https://github.com/nakhonthai/ESP32APRS_Audio">nakhonthai/ESP32APRS_Audio</a> (HS5TQA) · GPL-3.0 ·
+ <a href="https://github.com/ltiisidii/ESP32APRS-Plus">Source</a> · <a href="https://github.com/ltiisidii/ESP32APRS-Plus/releases">Releases</a><br>
+ <span data-en>Installer powered by</span><span data-es>Instalador con</span> <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function setLang(l){document.documentElement.lang=l;$('l-en').classList.toggle('on',l==='en');$('l-es').classList.toggle('on',l==='es');try{localStorage.lang=l}catch(e){}}
+$('l-en').onclick=()=>setLang('en');$('l-es').onclick=()=>setLang('es');
+setLang((()=>{try{if(localStorage.lang)return localStorage.lang}catch(e){}return (navigator.language||'').startsWith('es')?'es':'en'})());
+if(!('serial' in navigator))$('noserial').hidden=false;
+let data;
+function fillBoards(){const v=data.versions.find(x=>x.version===$('ver').value),cur=$('board').value;
+ $('board').innerHTML=v.boards.map(b=>`<option value="${b.env}">${b.label}</option>`).join('');
+ if(v.boards.some(b=>b.env===cur))$('board').value=cur;update();}
+function update(){const ver=$('ver').value,v=data.versions.find(x=>x.version===ver),b=v.boards.find(x=>x.env===$('board').value);
+ $('inst').manifest=`firmware/${ver}/${b.env}.json`;
+ $('upd').href=`firmware/${ver}/${b.update}`;
+ $('noota').hidden=!/NOOTA/.test(b.env);$('updp').hidden=/NOOTA/.test(b.env);$('oldver').hidden=ver===data.latest;
+ $('bhint').textContent=`${b.chip} · ${b.env}`;$('sel').textContent=`${ver} · ${b.label}`;
+ $('sha').textContent=`${b.full} · ${(b.size/1048576).toFixed(2)} MB · SHA256 ${b.sha256}`;
+ try{localStorage.board=b.env}catch(e){}}
+fetch('versions.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{data=d;
+ $('ver').innerHTML=d.versions.map(v=>`<option value="${v.version}">${v.version}${v.version===d.latest?' ★':''}</option>`).join('');
+ $('ver').value=d.latest;try{if(localStorage.board)$('board').innerHTML=`<option value="${localStorage.board}"></option>`}catch(e){}
+ fillBoards();$('ver').onchange=fillBoards;$('board').onchange=update;});
+</script></body></html>

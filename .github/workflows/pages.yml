@@ -1,0 +1,75 @@
+# Web installer on GitHub Pages (https://ltiisidii.github.io/ESP32APRS-Plus/).
+# Built from installer/ plus the firmware files of the last 5 published releases; nothing binary is kept in git.
+# Runs when a release is published, when installer/ changes on master, or by hand.
+name: Web installer
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [master]
+    paths: ['installer/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  KEEP_RELEASES: 5
+  EWT_VERSION: 10.5.2
+  # sha512 of esp-web-tools-10.5.2.tgz, as published on the npm registry (dist.integrity)
+  EWT_SHA512: i5qsHv1bnrb/9gmKEN7qIaDTMOMy6OctrgFVXStrU2s79erY2Z7IKydveNk0eDhQTarfwyR4eXspOUIF6kYawg==
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Site files
+        run: |
+          mkdir -p site/firmware
+          cp installer/index.html site/
+
+      - name: Firmware of the last releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+            --limit "$KEEP_RELEASES" --json tagName -q '.[].tagName' |
+          while read -r tag; do
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "site/firmware/$tag" \
+              -p '*-full.bin' -p '*-update.bin' -p 'SHA256SUMS.txt' || echo "::warning::$tag: no installer files"
+          done
+
+      - name: ESP Web Tools (pinned version, integrity checked)
+        run: |
+          npm pack "esp-web-tools@$EWT_VERSION" --silent
+          got=$(openssl dgst -sha512 -binary "esp-web-tools-$EWT_VERSION.tgz" | base64 -w0)
+          [ "$got" = "$EWT_SHA512" ] || { echo "::error::esp-web-tools integrity mismatch"; exit 1; }
+          tar xzf "esp-web-tools-$EWT_VERSION.tgz"
+          cp -r package/dist/web site/esp-web-tools
+
+      - name: Manifests and version list (checks every SHA256)
+        run: python3 installer/gen_site.py site
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
