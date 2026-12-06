@@ -1,0 +1,58 @@
+name: Documentation
+description: Wrong or outdated instructions, broken links, translations, or a guide you would like to see.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Documentation lives in the README, the Wiki (English and Spanish) and the web installer page.
+        Please do not include passwords, passcodes, keys or other private data.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Wrong information
+        - Outdated instructions
+        - Broken link or image
+        - Installation steps unclear or not working
+        - Wrong diagram or schematic
+        - Translation (English / Spanish)
+        - New guide or tutorial
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - README
+        - Wiki (English)
+        - Wiki (Spanish)
+        - Web installer page
+        - Station web page (help texts)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: link
+    attributes:
+      label: Link to the page or section
+      placeholder: "https://github.com/ltiisidii/ESP32APRS-Plus/wiki/EN-Installation#..."
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What is wrong or missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text or change

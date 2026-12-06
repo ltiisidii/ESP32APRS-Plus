@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Web installer
+    url: https://ltiisidii.github.io/ESP32APRS-Plus/
+    about: Install or update the firmware from the browser (Chrome or Edge), with first setup steps.
+  - name: Troubleshooting guide
+    url: https://github.com/ltiisidii/ESP32APRS-Plus/wiki/EN-Troubleshooting
+    about: Common problems and their fixes. Also in Spanish in the Wiki.
+  - name: Wiki
+    url: https://github.com/ltiisidii/ESP32APRS-Plus/wiki
+    about: Installation, configuration and hardware documentation (English and Spanish).

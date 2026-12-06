@@ -1,0 +1,124 @@
+name: Hardware compatibility report
+description: Tell us how the firmware works on your board, radio or module (works, partly works, or does not work).
+title: "[Hardware]: "
+labels: ["hardware", "compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These reports build a hardware list checked by real users. Reports about hardware that works are just as
+        useful as problem reports.
+
+        Do not post secrets (WiFi passwords, web login, APRS-IS passcode, WireGuard keys, MQTT credentials) and
+        crop them out of screenshots. Photos should not show private addresses or documents.
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works
+        - Partly works
+        - Does not work
+    validations:
+      required: true
+
+  - type: input
+    id: board
+    attributes:
+      label: Board maker and model
+      placeholder: "ESP32DR SA868 / LilyGO T-TWR Plus / generic ESP32-C3 SuperMini..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: chip
+    attributes:
+      label: ESP32 variant
+      options:
+        - ESP32
+        - ESP32-C3
+        - ESP32-C6
+        - ESP32-S3
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: memory
+    attributes:
+      label: Flash and PSRAM
+      description: Printed on the module or shown by the installer / esptool.
+      placeholder: "4 MB flash, no PSRAM / 16 MB flash, 8 MB PSRAM"
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version and file
+      description: "Diagnostics → Firmware and Build, and the release file you installed."
+      placeholder: "V1.8e, esp32c3-ssd1306"
+    validations:
+      required: true
+
+  - type: input
+    id: radio
+    attributes:
+      label: Radio or RF module
+      placeholder: "SA868 VHF on the board / external VHF radio with a cable"
+    validations:
+      required: true
+
+  - type: input
+    id: display
+    attributes:
+      label: Display
+      placeholder: "SH1106 1.3\" I2C / SSD1306 0.96\" I2C / none"
+
+  - type: input
+    id: sensors
+    attributes:
+      label: Sensors and other modules
+      placeholder: "GPS on UART2, BME280, none..."
+
+  - type: textarea
+    id: wiring
+    attributes:
+      label: GPIO and connections
+      description: Pins used for audio in/out, PTT, squelch, I2C, UART, and any level or audio interface circuit.
+      placeholder: |
+        ADC in: GPIO36, DAC out: GPIO26, PTT: GPIO32, SQL: -1
+        I2C: SDA 21, SCL 22
+
+  - type: checkboxes
+    id: working
+    attributes:
+      label: Functions verified to work
+      options:
+        - label: Installation (web installer or USB)
+        - label: Update from the web page (OTA)
+        - label: RX decoding
+        - label: TX (beacon or digipeated packets heard by others)
+        - label: iGate to APRS-IS
+        - label: Digipeater
+        - label: Display
+        - label: GPS
+        - label: Sensors
+        - label: Runs several days without restarting
+
+  - type: textarea
+    id: problems
+    attributes:
+      label: Functions with problems
+      description: What does not work, or works badly, and how.
+
+  - type: textarea
+    id: mods
+    attributes:
+      label: Hardware changes needed
+      description: Resistors, capacitors, jumpers, cut tracks, level settings on the radio...
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Photos, diagrams and links
+      description: Schematics, photos of the wiring, the board's documentation.

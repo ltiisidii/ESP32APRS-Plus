@@ -1,0 +1,78 @@
+name: Feature request
+description: Suggest a new function or an improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Tell us the problem first: there may be more than one way to solve it.
+        Please do not include passwords, passcodes, keys or other private data.
+
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Existing issues
+      options:
+        - label: I searched the open and closed issues and this has not been requested yet.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What is missing or hard to do today?
+      placeholder: "When my station ... I cannot ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should the firmware do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Real use case
+      description: Where and how would you use it (iGate, digipeater, tracker, event, emergency net...)?
+
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Benefit for other users
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you use today, or how other firmware or TNCs do it.
+
+  - type: dropdown
+    id: hardware
+    attributes:
+      label: Hardware involved
+      multiple: true
+      options:
+        - Any board
+        - ESP32
+        - ESP32-C3
+        - ESP32-C6
+        - ESP32-S3
+        - LilyGO T-TWR
+        - Built-in RF module (SA868, SR1xx)
+        - External radio
+        - Display
+        - GPS
+        - Sensors
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test development builds on my hardware.
+        - label: I can help write the code or the documentation.
