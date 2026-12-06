@@ -1,13 +1,13 @@
-## Arduino core for the ESP32, ESP32-C3, ESP32-C6 and ESP32-S3
+# ESP32APRS-Plus
 
-# ESP32APRS Audio(Speaker/Mic) Project
-
-ESP32APRS Audio is a Internet Gateway(IGate)/Digital Repeater(DiGi)/Tracker/Weather(WX)/Telemetry(TLM) with AFSK/GFSK TNC Built in that is implemented for Espressif ESP32 processor.
+APRS iGate, digipeater, tracker, weather and telemetry station with a built-in AFSK/GFSK TNC, for the ESP32,
+ESP32-C3, ESP32-C6 and ESP32-S3. It decodes AFSK 1200 straight from a VHF radio's audio (speaker/mic), no extra
+TNC needed.
  
 
 ## About this fork
 
-This is a fork of [nakhonthai/ESP32APRS_Audio](https://github.com/nakhonthai/ESP32APRS_Audio) by HS5TQA,
+ESP32APRS-Plus is a fork of [nakhonthai/ESP32APRS_Audio](https://github.com/nakhonthai/ESP32APRS_Audio) by HS5TQA,
 maintained by Jonatan, LU6EWB. Its goal is a station that can run unattended for years (for example a digipeater
 or iGate on a hilltop), at least as reliable as a dedicated TNC such as the Kantronics KPC-3+.
 
@@ -219,7 +219,7 @@ for Handheld
 ## Getting started
 
 ### 1. Pick the file for your board
-Every release on the [Releases](https://github.com/ltiisidii/ESP32APRS_Audio/releases) page has two files per board:
+Every release on the [Releases](https://github.com/ltiisidii/ESP32APRS-Plus/releases) page has two files per board:
 `<board>-full.bin` (first install by USB) and `<board>-update.bin` (updates from the web page).
 
 | Your board | Files |

@@ -145,8 +145,8 @@ pages.about = async (main) => {
       ['Sponsors', link('https://github.com/sponsors/nakhonthai')],
       ['Donate', link('https://www.paypal.me/0hs5tqa0')],
       ['This version', 'Modified fork by Jonatan &mdash; LU6EWB'],
-      ['Source', link('https://github.com/ltiisidii/ESP32APRS_Audio')],
-      ['Changes', 'See "Changes in this fork" in the README: ' + link('https://github.com/ltiisidii/ESP32APRS_Audio#changes-in-this-fork')],
+      ['Source', link('https://github.com/ltiisidii/ESP32APRS-Plus')],
+      ['Changes', 'See "Changes in this fork" in the README: ' + link('https://github.com/ltiisidii/ESP32APRS-Plus#changes-in-this-fork')],
       ['License', 'GNU General Public License v3; source code on GitHub'],
     ])) +
     card('WiFi', rows([
@@ -168,7 +168,7 @@ pages.about = async (main) => {
     '</div>' +
     '<div class="card wide form"><h2>Firmware update</h2>' +
     '<div class="frow"><label>Firmware file</label><div><input type="file" id="fwFile" accept=".bin">' +
-    '<div class="hint">The .bin for this board from ' + link('https://github.com/ltiisidii/ESP32APRS_Audio/releases') +
+    '<div class="hint">The .bin for this board from ' + link('https://github.com/ltiisidii/ESP32APRS-Plus/releases') +
     '. If the new firmware fails to start, the station goes back to this one by itself.</div></div></div>' +
     '<div class="frow"><label>Progress</label><div><div class="bar big"><i id="fwBar" style="width:0"></i></div><span id="fwMsg" class="muted">Ready</span></div></div>' +
     '<div class="frow"><label></label><div><button type="button" class="btn primary" id="fwGo">Upload and install</button></div></div>' +
