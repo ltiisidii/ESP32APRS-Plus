@@ -27,6 +27,7 @@ details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{bo
 .mono{font-family:Consolas,monospace;font-size:12px;color:var(--mut);word-break:break-all}
 footer{color:var(--mut);font-size:13px;margin-top:26px;text-align:center}footer a,a{color:var(--acc)}
 [data-es]{display:none}html[lang=es] [data-es]{display:revert}html[lang=es] [data-en]{display:none}
+.freq{margin:.3em 0 .2em;padding-left:1.2em}.freq li{margin:.1em 0}
 </style></head><body><main>
 
 <header><h1>ESP32APRS<span>-Plus</span></h1>
@@ -83,14 +84,34 @@ footer{color:var(--mut);font-size:13px;margin-top:26px;text-align:center}footer 
   <li>Join the WiFi network <b>ESP32APRS_Audio</b> (password <code>esp32aprs</code>) and open <a href="http://192.168.4.1">http://192.168.4.1</a>. Login: <code>admin</code> / <code>admin</code>.</li>
   <li><b>Change both passwords</b>: the web login (<b>System</b>) and the access point (<b>WiFi</b>).</li>
   <li><b>WiFi</b>: add your home network under <i>Client</i>, so the station reaches the Internet.</li>
-  <li><b>Radio</b>: set the APRS frequency (144.390 MHz in most of the Americas, 144.800 MHz in Europe) and check the audio level.</li>
+  <li><b>Radio</b>: set your region's APRS frequency and check the audio level. Common ones (check your national society):
+   <ul class="freq">
+    <li><b>144.390 MHz</b>: USA, Canada, Mexico, most of Central and South America (Chile, Colombia...), Malaysia, Indonesia</li>
+    <li><b>144.930 MHz</b>: Argentina</li>
+    <li><b>145.570 MHz</b>: Brazil</li>
+    <li><b>144.800 MHz</b>: Europe, Russia, Africa, Middle East</li>
+    <li><b>144.640 MHz</b>: Japan, China</li>
+    <li><b>145.525 MHz</b>: Thailand</li>
+    <li><b>145.175 MHz</b>: Australia</li>
+    <li><b>144.575 MHz</b>: New Zealand</li>
+   </ul></li>
   <li>Turn on what you need: <b>iGate</b> (callsign-SSID, the passcode is computed for you), <b>Digipeater</b>, <b>Tracker</b>, <b>Weather</b>, <b>Telemetry</b>.</li>
  </ol>
  <ol data-es>
   <li>Conéctate a la red WiFi <b>ESP32APRS_Audio</b> (contraseña <code>esp32aprs</code>) y abre <a href="http://192.168.4.1">http://192.168.4.1</a>. Usuario: <code>admin</code> / <code>admin</code>.</li>
   <li><b>Cambia las dos contraseñas</b>: la de la página web (<b>System</b>) y la del punto de acceso (<b>WiFi</b>).</li>
   <li><b>WiFi</b>: agrega la red de tu casa en <i>Client</i>, para que la estación tenga Internet.</li>
-  <li><b>Radio</b>: pon la frecuencia APRS (144.390 MHz en casi toda América; 144.930 MHz en Argentina; 144.800 MHz en Europa) y revisa el nivel de audio.</li>
+  <li><b>Radio</b>: pon la frecuencia APRS de tu región y revisa el nivel de audio. Las más comunes (confírmala con tu radio club nacional):
+   <ul class="freq">
+    <li><b>144.390 MHz</b>: EE.UU., Canadá, México, casi toda Centro y Sudamérica (Chile, Colombia...), Malasia, Indonesia</li>
+    <li><b>144.930 MHz</b>: Argentina</li>
+    <li><b>145.570 MHz</b>: Brasil</li>
+    <li><b>144.800 MHz</b>: Europa, Rusia, África, Medio Oriente</li>
+    <li><b>144.640 MHz</b>: Japón, China</li>
+    <li><b>145.525 MHz</b>: Tailandia</li>
+    <li><b>145.175 MHz</b>: Australia</li>
+    <li><b>144.575 MHz</b>: Nueva Zelanda</li>
+   </ul></li>
   <li>Activa lo que necesites: <b>iGate</b> (indicativo-SSID; el passcode se calcula solo), <b>Digipeater</b>, <b>Tracker</b>, <b>Weather</b>, <b>Telemetry</b>.</li>
  </ol>
  <p class="hint"><a href="https://github.com/ltiisidii/ESP32APRS-Plus/wiki" data-en>Full guide in the wiki →</a><a href="https://github.com/ltiisidii/ESP32APRS-Plus/wiki" data-es>Guía completa en la wiki →</a></p>
