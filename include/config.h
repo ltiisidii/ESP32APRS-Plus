@@ -539,7 +539,7 @@ typedef struct Config_Struct
 #define DEFAULT_LON -71.635
 #define DEFAULT_AP_SSID "ESP32APRS_Audio"
 #define DEFAULT_AP_PASS "esp32aprs"
-#define DEFAULT_STATUS "https://github.com/ltiisidii/ESP32APRS_Audio"
+#define DEFAULT_STATUS "https://github.com/ltiisidii/ESP32APRS-Plus"
 
 #define CFG_TMP_SUFFIX ".tmp"
 #define CFG_BAK_SUFFIX ".bak"

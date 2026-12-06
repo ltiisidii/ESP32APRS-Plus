@@ -1,13 +1,20 @@
-## Arduino core for the ESP32, ESP32-C3, ESP32-C6 and ESP32-S3
+# ESP32APRS-Plus
 
-# ESP32APRS Audio(Speaker/Mic) Project
+APRS iGate, digipeater, tracker, weather and telemetry station with a built-in AFSK/GFSK TNC, for the ESP32,
+ESP32-C3, ESP32-C6 and ESP32-S3. It decodes AFSK 1200 straight from a VHF radio's audio (speaker/mic), no extra
+TNC needed.
 
-ESP32APRS Audio is a Internet Gateway(IGate)/Digital Repeater(DiGi)/Tracker/Weather(WX)/Telemetry(TLM) with AFSK/GFSK TNC Built in that is implemented for Espressif ESP32 processor.
- 
+<p align="center">
+  <a href="https://ltiisidii.github.io/ESP32APRS-Plus/"><img alt="Install from your browser" src="https://img.shields.io/badge/%E2%9A%A1%20INSTALL%20FROM%20YOUR%20BROWSER-ltiisidii.github.io%2FESP32APRS--Plus-2ea043?style=for-the-badge&labelColor=1f6feb" height="40"></a>
+  <br>
+  <b>No tools to install:</b> plug the board in by USB, open the page in Chrome or Edge, pick your board, press <i>Install</i>.
+  <br>
+  <a href="https://ltiisidii.github.io/ESP32APRS-Plus/">Web installer</a> · <a href="https://github.com/ltiisidii/ESP32APRS-Plus/releases">Releases</a> · <a href="https://github.com/ltiisidii/ESP32APRS-Plus/wiki">Wiki</a>
+</p>
 
 ## About this fork
 
-This is a fork of [nakhonthai/ESP32APRS_Audio](https://github.com/nakhonthai/ESP32APRS_Audio) by HS5TQA,
+ESP32APRS-Plus is a fork of [nakhonthai/ESP32APRS_Audio](https://github.com/nakhonthai/ESP32APRS_Audio) by HS5TQA,
 maintained by Jonatan, LU6EWB. Its goal is a station that can run unattended for years (for example a digipeater
 or iGate on a hilltop), at least as reliable as a dedicated TNC such as the Kantronics KPC-3+.
 
@@ -218,8 +225,12 @@ for Handheld
 
 ## Getting started
 
+The easiest way: the [web installer](https://ltiisidii.github.io/ESP32APRS-Plus/). Connect the board by USB,
+open the page in Chrome or Edge, pick the version and your board and press *Install*. The page also has the first
+setup steps and help when the port does not show up. The steps below do the same by hand.
+
 ### 1. Pick the file for your board
-Every release on the [Releases](https://github.com/ltiisidii/ESP32APRS_Audio/releases) page has two files per board:
+Every release on the [Releases](https://github.com/ltiisidii/ESP32APRS-Plus/releases) page has two files per board:
 `<board>-full.bin` (first install by USB) and `<board>-update.bin` (updates from the web page).
 
 | Your board | Files |
@@ -236,6 +247,7 @@ Every release on the [Releases](https://github.com/ltiisidii/ESP32APRS_Audio/rel
 
 ### 2. First install (USB)
 Use this for a new board, a board with another firmware, or a board that does not start any more.
+The [web installer](https://ltiisidii.github.io/ESP32APRS-Plus/) does this for you; by hand:
 Connect the board by USB and write `<board>-full.bin` at address **0x0**. It holds everything (bootloader,
 partition table and firmware), so there is only one file to write.
 
