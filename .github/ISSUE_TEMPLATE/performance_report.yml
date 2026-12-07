@@ -1,0 +1,118 @@
+name: Performance or long-run report
+description: Share decoding tests or results of running a station for days. Only fill in what you can measure.
+title: "[Performance]: "
+labels: ["performance", "community-testing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Independent results help everyone see how the firmware really behaves. **Every measurement below is optional
+        except the basics:** leave blank anything you did not measure, and say "estimated" when a value is not exact.
+
+        A **lab test** uses a known recording or signal (for example the WA8LMF TNC Test CD) and gives numbers that
+        others can repeat. A **field observation** is a real station on the air: just as useful, but the numbers
+        depend on traffic, antenna and location.
+
+        Do not post secrets, and remove positions or callsigns you do not want public.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of report
+      options:
+        - Lab test (known audio file or signal)
+        - Field observation (station on the air)
+        - Long-run stability (days or weeks)
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version and build
+      description: "Diagnostics → Firmware and Build, and the release file."
+      placeholder: "V1.8e, build 1a2b3c4 2026-12-01 10:00, esp32-sh1106"
+    validations:
+      required: true
+
+  - type: input
+    id: hardware
+    attributes:
+      label: Board
+      placeholder: "ESP32DR SA868 (ESP32, 4 MB)"
+    validations:
+      required: true
+
+  - type: input
+    id: radio
+    attributes:
+      label: Radio and antenna
+      placeholder: "SA868 VHF / external radio; vertical antenna at 8 m"
+
+  - type: input
+    id: modem
+    attributes:
+      label: Modem settings
+      description: Radio page → Modem and FX.25.
+      placeholder: "AFSK_1200, FX.25 RX"
+
+  - type: input
+    id: audio_source
+    attributes:
+      label: Audio source and RX level
+      description: Where the audio comes from and the level in dBV shown on the Dashboard.
+      placeholder: "Built-in SA868, about -20 dBV / PC sound card playing track 2"
+
+  - type: textarea
+    id: method
+    attributes:
+      label: How you tested
+      description: Steps, test duration, what you counted and how (aprs.fi, APRS-IS raw feed, Dire Wolf next to it, the Dashboard counters...).
+    validations:
+      required: true
+
+  - type: input
+    id: dataset
+    attributes:
+      label: Dataset (lab tests)
+      placeholder: "WA8LMF TNC Test CD, track 1 (40 min)"
+
+  - type: textarea
+    id: decode
+    attributes:
+      label: Decoding results
+      description: Fill in only what you know.
+      value: |
+        - Total frames in the test (if known):
+        - Valid frames decoded:
+        - Unique frames:
+        - Duplicates:
+        - False decodes (if known):
+        - Packets sent to APRS-IS:
+
+  - type: textarea
+    id: stability
+    attributes:
+      label: Stability
+      description: Fill in only what you observed.
+      value: |
+        - Test duration:
+        - Uptime at the end:
+        - Unexpected restarts (and Last start reason):
+        - After a power cut:
+        - After a WiFi drop:
+        - After an APRS-IS drop:
+        - RAM free / largest block at start and end:
+        - Temperature or conditions (enclosure, outdoor...):
+
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Comparison with other firmware or TNCs (optional)
+      description: Same audio or same location, side by side. Name the software or hardware and its settings.
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Logs, graphs and files
+      description: Anything that lets others repeat or check the result.

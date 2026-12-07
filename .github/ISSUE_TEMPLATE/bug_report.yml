@@ -1,0 +1,212 @@
+name: Bug report
+description: Something does not work as expected (crash, restart, missing packets, wrong behaviour).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Most of the values below are on the station's web page,
+        **Diagnostics** (firmware, build, uptime, last start, RAM free, largest block) and **Dashboard** (APRS-IS, audio level).
+
+        **Do not post secrets.** Remove WiFi passwords, web login, APRS-IS passcode, WireGuard keys, MQTT credentials
+        and tokens from anything you paste, and do not attach unedited configuration files. Share your position only
+        if you are comfortable with it being public.
+
+        Security problems: do not describe them here. Open an issue that only asks for a private contact, with no
+        technical details.
+
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Existing issues
+      options:
+        - label: I searched the open and closed issues and this is not a duplicate.
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version and build
+      description: "Diagnostics → Firmware and Build (for example: V1.8e, build 1a2b3c4 2026-12-01 10:00)."
+      placeholder: "V1.8e, build 1a2b3c4 2026-12-01 10:00"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: board
+    attributes:
+      label: Firmware file (board)
+      description: The release file you installed, without -full.bin / -update.bin.
+      options:
+        - esp32-sh1106 (ESP32 DevKit, SH1106 1.3" OLED; ESP32DR SA868 / ESP32DR Simple)
+        - esp32-ssd1306 (ESP32 DevKit, SSD1306 0.96" OLED)
+        - esp32-nodisp (ESP32 DevKit, no display)
+        - esp32-NOOTA
+        - esp32c3-sh1106
+        - esp32c3-ssd1306
+        - esp32c3-nodisp
+        - esp32c3-NOOTA
+        - esp32s3-sh1106
+        - esp32s3-N16R8
+        - esp32s3-NOOTA
+        - TTGO-TWR (LilyGO T-TWR)
+        - esp32c6
+        - Built from source (say how below)
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: hardware
+    attributes:
+      label: Board model
+      description: Maker and model of the board, if known.
+      placeholder: "ESP32DR SA868, ESP32 DevKit v1 + own interface, ESP32-S3 DevKitC-1 N8R8..."
+
+  - type: input
+    id: radio
+    attributes:
+      label: Radio or RF module
+      description: Built-in module (SA868, SR110, SR120...) or the external radio and how it is connected.
+      placeholder: "SA868 VHF on the board / external handheld via speaker and mic jacks"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: mode
+    attributes:
+      label: Functions in use
+      options:
+        - label: iGate RF → APRS-IS
+        - label: iGate APRS-IS → RF
+        - label: Digipeater
+        - label: Tracker
+        - label: Weather station
+        - label: Telemetry
+        - label: Objects
+        - label: KISS TNC over TCP
+        - label: Messages
+
+  - type: dropdown
+    id: modem
+    attributes:
+      label: Modem
+      description: Radio page → Modem.
+      options:
+        - AFSK_1200 (standard APRS)
+        - AFSK_1200v23
+        - AFSK_300
+        - GFSK9600 (G3RUH, ESP32-S3 only)
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: fx25
+    attributes:
+      label: FX.25
+      options:
+        - NONE (off)
+        - RX
+        - RX+TX
+        - Not sure
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How was the firmware installed?
+      options:
+        - Web installer (ltiisidii.github.io/ESP32APRS-Plus)
+        - USB, full image with esptool / ESP Tool / Flash Download Tool
+        - Update from the station's web page (update.bin)
+        - Built and uploaded with PlatformIO
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Enable ...
+        2. Wait for ...
+        3. See ...
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Often (several times a day)
+        - Sometimes (once a day or less)
+        - Happened once
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: "### Diagnostics (optional, but they help a lot)"
+
+  - type: input
+    id: uptime
+    attributes:
+      label: Uptime when it happened
+      placeholder: "3 d 4 h"
+
+  - type: input
+    id: heap
+    attributes:
+      label: RAM free and largest block
+      description: Diagnostics → RAM free and Largest block (with the lowest values shown).
+      placeholder: "RAM free 112 KB (lowest 85 KB), largest block 60 KB (lowest 38 KB)"
+
+  - type: input
+    id: reset
+    attributes:
+      label: Last start / restart reason
+      description: Diagnostics → Last start, and Supervisor restart if shown.
+      placeholder: "Power on / Task watchdog / supervisor: RX audio stopped"
+
+  - type: input
+    id: aprsis
+    attributes:
+      label: APRS-IS status
+      placeholder: "Connected to rotate.aprs2.net / reconnecting / not used"
+
+  - type: input
+    id: audio
+    attributes:
+      label: RX audio level (dBV)
+      description: Shown next to received packets on the Dashboard and in the TNC2 terminal.
+      placeholder: "-18 dBV"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Serial output (115200 baud) or text copied from the Diagnostics page. Check for secrets before posting.
+      render: text
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or other files
+      description: Drag images or files here.
